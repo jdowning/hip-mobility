@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>7-Day Hip & Back Mobility Plan</title>
+<style>
+  :root{
+    --ink:#141311;
+    --panel:#1d1c19;
+    --panel-2:#242220;
+    --cream:#f2ede3;
+    --cream-dim:#c9c2b3;
+    --clay:#c9503f;
+    --clay-bright:#e2624f;
+    --sage:#7f9e83;
+    --line:#38352f;
+    --radius:22px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; height:100%; background:var(--ink); color:var(--cream);
+    font-family:"Avenir Next","Segoe UI",-apple-system,BlinkMacSystemFont,sans-serif;
+    overflow-x:hidden;}
+  body{ min-height:100dvh; display:flex; flex-direction:column;}
+
+  .display{ font-family:"Futura","Trebuchet MS",Impact,sans-serif; letter-spacing:-0.01em; }
+
+  /* ---------- top bar ---------- */
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px; border-bottom:1px solid var(--line);
+    position:sticky; top:0; background:var(--ink); z-index:20;
+  }
+  header .brand{ font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--cream-dim); }
+  header .brand b{ color:var(--clay-bright); }
+  header button.icon{
+    background:none; border:1px solid var(--line); color:var(--cream); border-radius:100px;
+    width:36px; height:36px; font-size:16px; display:flex; align-items:center; justify-content:center;
+  }
+
+  main{ flex:1; display:flex; flex-direction:column; }
+
+  /* ---------- DAY PICKER ---------- */
+  #dayPicker{ padding:22px 20px 40px; }
+  #dayPicker h1{
+    font-size:clamp(34px,9vw,52px); line-height:.95; margin:6px 0 4px; font-weight:800;
+  }
+  #dayPicker h1 span{ color:var(--clay-bright); }
+  #dayPicker p.sub{ color:var(--cream-dim); font-size:15px; margin:0 0 26px; max-width:46ch;}
+  .day-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .day-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; text-align:left; cursor:pointer; position:relative; overflow:hidden;
+  }
+  .day-card:active{ transform:scale(.98); }
+  .day-card .num{ font-size:34px; font-weight:800; }
+  .day-card .num small{ font-size:14px; font-weight:600; color:var(--cream-dim); }
+  .day-card .names{ font-size:12.5px; color:var(--cream-dim); margin-top:6px; line-height:1.45; min-height:36px;}
+  .day-card .meta{ margin-top:12px; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--clay-bright); }
+
+  /* ---------- WORKOUT VIEW ---------- */
+  #workout{ display:none; flex:1; flex-direction:column; }
+  .progress-row{ display:flex; gap:5px; padding:14px 20px 0; }
+  .progress-seg{ height:5px; flex:1; border-radius:4px; background:var(--line); overflow:hidden; }
+  .progress-seg i{ display:block; height:100%; width:0%; background:var(--clay-bright); }
+  .progress-seg.done i{ width:100%; }
+
+  .stage{ position:relative; margin:16px 20px 0; border-radius:var(--radius); overflow:hidden;
+    background:#000; aspect-ratio:9/10; border:1px solid var(--line); }
+  .stage .videoWrap, .stage iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .stage .veil{
+    position:absolute; inset:0; background:linear-gradient(180deg, rgba(20,19,17,0) 45%, rgba(20,19,17,.92) 100%);
+    pointer-events:none;
+  }
+  .stage .badge{
+    position:absolute; top:14px; left:14px; background:rgba(20,19,17,.72); backdrop-filter:blur(6px);
+    padding:6px 12px; border-radius:100px; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    border:1px solid var(--line);
+  }
+  .stage .mute{
+    position:absolute; top:14px; right:14px; background:rgba(20,19,17,.72); border:1px solid var(--line);
+    width:34px; height:34px; border-radius:100px; color:var(--cream); font-size:15px;
+  }
+  .stage .overlay-info{ position:absolute; left:16px; right:16px; bottom:14px; }
+  .stage .overlay-info .exname{ font-size:clamp(22px,6vw,30px); font-weight:800; line-height:1.02; }
+  .stage .overlay-info .time{ font-size:15px; color:var(--cream-dim); margin-top:2px; }
+
+  .instructions{ margin:16px 20px 0; padding:16px 18px; background:var(--panel); border:1px solid var(--line);
+    border-radius:18px; font-size:14.5px; line-height:1.55; color:var(--cream-dim); }
+  .instructions b{ color:var(--cream); }
+
+  .controls{ display:flex; align-items:center; justify-content:center; gap:18px; padding:22px 20px 28px; margin-top:auto; }
+  .controls button{ background:var(--panel); border:1px solid var(--line); color:var(--cream);
+    border-radius:100px; width:50px; height:50px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .controls button.play{ width:66px; height:66px; background:var(--clay); border:none; font-size:22px; }
+  .controls button:active{ transform:scale(.94); }
+
+  /* ---------- COUNTDOWN VIEW (between/before exercises) ---------- */
+  #countdown{ display:none; flex:1; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px; }
+  #countdown .eyebrow{ font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--clay-bright); font-weight:700;}
+  #countdown .ring{ position:relative; width:min(58vw,240px); height:min(58vw,240px); margin:26px 0; }
+  #countdown svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  #countdown svg circle{ fill:none; stroke-width:8; }
+  #countdown svg .bg{ stroke:var(--line); }
+  #countdown svg .fg{ stroke:var(--clay-bright); stroke-linecap:round; transition:stroke-dashoffset 1s linear; }
+  #countdown .num{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:64px; font-weight:800; }
+  #countdown .next-label{ font-size:13px; color:var(--cream-dim); text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px;}
+  #countdown .next-name{ font-size:clamp(24px,7vw,32px); font-weight:800; max-width:80vw; }
+  #countdown .skip{ margin-top:26px; background:none; border:1px solid var(--line); color:var(--cream-dim);
+    padding:10px 20px; border-radius:100px; font-size:13px; }
+
+  /* ---------- DAY COMPLETE ---------- */
+  #complete{ display:none; flex:1; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px; }
+  #complete .check{ width:74px; height:74px; border-radius:100px; background:var(--sage); display:flex; align-items:center;
+    justify-content:center; font-size:34px; margin-bottom:18px; }
+  #complete h2{ font-size:30px; font-weight:800; margin:0 0 8px; }
+  #complete p{ color:var(--cream-dim); max-width:40ch; font-size:15px; line-height:1.5; }
+  #complete .row{ display:flex; gap:12px; margin-top:26px; }
+  #complete button{ border-radius:100px; padding:13px 22px; font-size:14px; font-weight:700; border:none; }
+  #complete .primary{ background:var(--clay); color:var(--cream); }
+  #complete .ghost{ background:none; border:1px solid var(--line); color:var(--cream); }
+
+  footer.credit{ text-align:center; font-size:11.5px; color:var(--cream-dim); padding:10px 20px 26px; opacity:.7;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Hip &amp; Back <b>Mobility</b></div>
+  <button class="icon" id="homeBtn" title="All days">⌂</button>
+</header>
+
+<main>
+
+  <!-- DAY PICKER -->
+  <section id="dayPicker">
+    <h1 class="display">7 Day <span>Reset</span></h1>
+    <p class="sub">Low-impact hip &amp; lower-back mobility, done 2x/day. Pick a day — each exercise plays a looping demo video with a countdown timer, and you'll get a 10-second heads-up before every move.</p>
+    <div class="day-grid" id="dayGrid"></div>
+  </section>
+
+  <!-- WORKOUT VIEW -->
+  <section id="workout">
+    <div class="progress-row" id="progressRow"></div>
+    <div class="stage">
+      <div class="videoWrap"><iframe id="ytFrame" src="" allow="autoplay; encrypted-media" allowfullscreen frameborder="0" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="veil"></div>
+      <div class="badge" id="roundBadge">Day 1</div>
+      <button class="mute" id="muteBtn">🔇</button>
+      <div class="overlay-info">
+        <div class="exname" id="exName">—</div>
+        <div class="time" id="exTimeLabel">—</div>
+      </div>
+    </div>
+    <div class="instructions" id="exInstructions">—</div>
+    <div class="controls">
+      <button id="prevBtn">⟲</button>
+      <button class="play" id="pauseBtn">❚❚</button>
+      <button id="nextBtn">⟳</button>
+    </div>
+  </section>
+
+  <!-- COUNTDOWN VIEW -->
+  <section id="countdown">
+    <div class="eyebrow" id="cdEyebrow">Get ready</div>
+    <div class="ring">
+      <svg viewBox="0 0 120 120">
+        <circle class="bg" cx="60" cy="60" r="52"></circle>
+        <circle class="fg" id="cdCircle" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"></circle>
+      </svg>
+      <div class="num" id="cdNum">10</div>
+    </div>
+    <div class="next-label">Up next</div>
+    <div class="next-name" id="cdNextName">—</div>
+    <button class="skip" id="cdSkip">Skip countdown</button>
+  </section>
+
+  <!-- DAY COMPLETE -->
+  <section id="complete">
+    <div class="check">✓</div>
+    <h2 class="display">Session complete</h2>
+    <p id="completeMsg">Nice work. This routine is meant to be done <b>2x/day</b> — come back and run it again later today, then pick up tomorrow's day.</p>
+    <div class="row">
+      <button class="ghost" id="restartDayBtn">Run it again</button>
+      <button class="primary" id="backHomeBtn">All days</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="credit">Plan &amp; demos by @DrMatFrankel · not medical advice</footer>
+
+<script>
+/* ================= DATA ================= */
+const PLAN = [
+  { day:1, exercises:[
+    {name:"Belly Breathing", instructions:"Breathe as demonstrated for 1 minute. Controlled breath — don't exaggerate anything.", videoId:"ZVFGAAsqwR0", duration:60},
+    {name:"90/90 Switch", instructions:"Complete controlled repetitions for 60 seconds. Do not hold the positions, and do not push through tightness or pain. Move smoothly and easily, gaining more range of motion throughout.", videoId:"C7IOrlwSAYA", duration:60},
+    {name:"Kneeling Hip CAR", instructions:"5 reps per side (backwards, then forwards = 1 rep).", videoId:"FzUBr0EZtEM", duration:45},
+  ]},
+  { day:2, exercises:[
+    {name:"Lower Back Cat Cow", instructions:"60 seconds of controlled reps. Don't push yourself — just complete it, moving easily and smoothly.", videoId:"LhbKZWdmNPc", duration:60},
+    {name:"Frog Stretch", instructions:"60 seconds. This may be slightly uncomfortable. Don't push to a maximum stretch — it should be a slight stretch each rep. Take your time holding the position.", videoId:"cIsY2hAdauo", duration:60},
+    {name:"Beast Rock to Squat", instructions:"Complete 30 seconds of holding. If form breaks before 30, stop at that point.", videoId:"p0V8rRr1MWQ", duration:30},
+    {name:"Beast Hip Tap", instructions:"Complete 60 seconds of controlled reps while maintaining the Beast form.", videoId:"t0m9KDU1IIw", duration:60},
+  ]},
+  { day:3, exercises:[
+    {name:"Belly Breathing", instructions:"Breathe as demonstrated for 1 minute. Controlled breath — don't exaggerate anything.", videoId:"ZVFGAAsqwR0", duration:60},
+    {name:"Single Leg 90", instructions:"10 reps per leg — move slowly and intentionally. A slight pinch in the hip is ok, but it shouldn't feel like grinding. If so, straighten your leg out a little more.", videoId:"rTZiQ6VEhhQ", duration:45},
+    {name:"Kneeling Side Plank w/ Leg Lift", instructions:"3–10 reps per side. Important: keep your butt squeezed all the way forward!", videoId:"DxUH877IuVY", duration:45},
+  ]},
+  { day:4, exercises:[
+    {name:"All 4 Hip CAR", instructions:"30 seconds per direction per side (30 seconds forward, 30 seconds reverse).", videoId:"PCb80SyVQPk", duration:60},
+    {name:"Adductor Rock Back", instructions:"Don't push to a point of pain. Start slowly. Increase range of motion as able. Keep your leg straight out to the side.", videoId:"zQrZJra7w5k", duration:45},
+    {name:"Tactical Frog Stretch", instructions:"10 reps per side, as the video shows.", videoId:"kVsG7eOte3k", duration:45},
+    {name:"Bracing Leg Lift", instructions:"Form, form, form — this one is easy to cheat. Follow the video, complete 30–60 seconds of reps, and keep body control.", videoId:"BU_yD4gum90", duration:45},
+  ]},
+  { day:5, exercises:[
+    {name:"½ Kneel to Sit Back", instructions:"30 seconds of smooth controlled reps per side. Don't push hard — it's an easy flow.", videoId:"O6g1omAQq2c", duration:60},
+    {name:"Childs Pose to Gorilla Switchback", instructions:"45 seconds of reps. If unable to jump into a squat, step up and take your time with each position. Goal is mobility, not high strain.", videoId:"1Jm2olCNtkM", duration:45},
+    {name:"Table Top with Foot Tap", instructions:"10 reps per side. If it's difficult for your shoulders, go slowly and gently — don't push yourself.", videoId:"XK-xfgF3CDE", duration:45},
+  ]},
+  { day:6, exercises:[
+    {name:"Belly Breathing", instructions:"Breathe as demonstrated for 1 minute. Controlled breath — don't exaggerate anything.", videoId:"ZVFGAAsqwR0", duration:60},
+    {name:"Adductor Rock Back", instructions:"Don't push to a point of pain. Start slowly. Increase range of motion as able. Keep your leg straight out to the side.", videoId:"zQrZJra7w5k", duration:60},
+    {name:"Forward & Back Monkey", instructions:"60 seconds of controlled reps. If you can't \"jump\" into it, step with one leg at a time.", videoId:"IL7-sO6lw4o", duration:60},
+    {name:"Wall Figure 4", instructions:"Hold 60–120 seconds each side, one time per side.", videoId:"Ovj8TNq0GW8", duration:90},
+  ]},
+  { day:7, exercises:[
+    {name:"Pigeon Roll", instructions:"30 seconds of smooth reps — don't rush, but don't hold the \"stretch\" for long. This strengthens AND stretches the piriformis and hips.", videoId:"8J-qc7OlhJ4", duration:30},
+    {name:"Loaded Beast Rocks", instructions:"30–60 seconds of reps. These can be difficult — if you can't keep knees off the ground the whole time, rest as needed and raise when possible.", videoId:"wu4RU0Mqheg", duration:45},
+    {name:"Assisted Cossack Flow", instructions:"10 reps per side. If it's difficult for your shoulders, go slowly and gently — don't push yourself.", videoId:"BolMZLCKuLI", duration:45},
+  ]},
+];
+const REST_COUNTDOWN = 10;
+
+/* ================= STATE ================= */
+let currentDay = null;
+let sequence = [];     // flat list of {exercise} for the current day
+let stepIndex = 0;     // index into sequence
+let phase = "countdown"; // "countdown" | "exercise"
+let timeLeft = 0;
+let timerHandle = null;
+let paused = false;
+let muted = true;
+let ytFrame = null;
+
+/* ================= DOM ================= */
+const dayGrid = document.getElementById('dayGrid');
+const dayPickerEl = document.getElementById('dayPicker');
+const workoutEl = document.getElementById('workout');
+const countdownEl = document.getElementById('countdown');
+const completeEl = document.getElementById('complete');
+const progressRow = document.getElementById('progressRow');
+const exName = document.getElementById('exName');
+const exTimeLabel = document.getElementById('exTimeLabel');
+const exInstructions = document.getElementById('exInstructions');
+const roundBadge = document.getElementById('roundBadge');
+const pauseBtn = document.getElementById('pauseBtn');
+const muteBtn = document.getElementById('muteBtn');
+const cdNum = document.getElementById('cdNum');
+const cdCircle = document.getElementById('cdCircle');
+const cdNextName = document.getElementById('cdNextName');
+const cdEyebrow = document.getElementById('cdEyebrow');
+const CIRC = 2 * Math.PI * 52;
+ytFrame = document.getElementById('ytFrame');
+
+/* ================= DAY PICKER BUILD ================= */
+function buildDayGrid(){
+  dayGrid.innerHTML = '';
+  PLAN.forEach(d=>{
+    const card = document.createElement('button');
+    card.className = 'day-card';
+    card.innerHTML = `
+      <div class="num display">${d.day}<small> / 7</small></div>
+      <div class="names">${d.exercises.map(e=>e.name).join(' · ')}</div>
+      <div class="meta">${d.exercises.length} moves · 2x today</div>
+    `;
+    card.onclick = ()=> startDay(d.day);
+    dayGrid.appendChild(card);
+  });
+}
+buildDayGrid();
+
+document.getElementById('homeBtn').onclick = goHome;
+document.getElementById('backHomeBtn').onclick = goHome;
+document.getElementById('restartDayBtn').onclick = ()=> startDay(currentDay);
+
+function goHome(){
+  stopTimer();
+  clearVideo();
+  dayPickerEl.style.display = 'block';
+  workoutEl.style.display = 'none';
+  countdownEl.style.display = 'none';
+  completeEl.style.display = 'none';
+}
+
+/* ================= VIDEO EMBED (plain iframe — no JS API handshake, avoids
+   the "origin" config errors that the postMessage-based IFrame API throws
+   when a page is opened from file:// or an unregistered host) ================= */
+function embedUrl(videoId){
+  const params = new URLSearchParams({
+    autoplay:'1',
+    mute: muted ? '1' : '0',
+    loop:'1',
+    playlist: videoId,   // required by YouTube for single-video looping
+    controls:'0',
+    playsinline:'1',
+    rel:'0',
+    modestbranding:'1',
+    iv_load_policy:'3'
+  });
+  return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
+}
+
+function loadVideo(videoId){
+  ytFrame.src = embedUrl(videoId);
+}
+
+function clearVideo(){
+  ytFrame.src = '';
+}
+
+muteBtn.onclick = ()=>{
+  muted = !muted;
+  muteBtn.textContent = muted ? '🔇' : '🔊';
+  // Reloading is the only reliable way to change mute state on a plain
+  // embed without the JS API, so we refresh the current video in place.
+  const step = sequence[stepIndex];
+  if(phase === 'exercise' && step){ loadVideo(step.exercise.videoId); }
+};
+
+/* ================= SEQUENCE BUILD ================= */
+function buildSequence(dayObj){
+  return dayObj.exercises.map(ex=>({exercise:ex}));
+}
+
+function buildProgressRow(count){
+  progressRow.innerHTML = '';
+  for(let i=0;i<count;i++){
+    const seg = document.createElement('div');
+    seg.className = 'progress-seg';
+    seg.innerHTML = '<i></i>';
+    progressRow.appendChild(seg);
+  }
+}
+function updateProgressRow(){
+  const segs = progressRow.querySelectorAll('.progress-seg');
+  segs.forEach((seg,i)=>{
+    const bar = seg.querySelector('i');
+    if(i < stepIndex){ seg.classList.add('done'); bar.style.width='100%'; }
+    else if(i === stepIndex){
+      seg.classList.remove('done');
+      if(phase === 'exercise'){
+        const total = sequence[stepIndex].exercise.duration;
+        const pct = Math.max(0, Math.min(100, 100 - (timeLeft/total*100)));
+        bar.style.width = pct + '%';
+      } else {
+        bar.style.width = '0%';
+      }
+    } else {
+      seg.classList.remove('done'); bar.style.width='0%';
+    }
+  });
+}
+
+/* ================= FLOW CONTROL ================= */
+function startDay(dayNum){
+  currentDay = dayNum;
+  const dayObj = PLAN.find(d=>d.day===dayNum);
+  sequence = buildSequence(dayObj);
+  stepIndex = 0;
+  paused = false;
+
+  dayPickerEl.style.display = 'none';
+  completeEl.style.display = 'none';
+  buildProgressRow(sequence.length);
+
+  enterCountdown();
+}
+
+function enterCountdown(){
+  phase = 'countdown';
+  workoutEl.style.display = 'none';
+  completeEl.style.display = 'none';
+  countdownEl.style.display = 'flex';
+
+  const step = sequence[stepIndex];
+  cdEyebrow.textContent = stepIndex===0 ? "Get ready" : "Up next";
+  cdNextName.textContent = step.exercise.name;
+  timeLeft = REST_COUNTDOWN;
+  renderCountdownRing();
+  startTicker(onCountdownTick);
+}
+
+function renderCountdownRing(){
+  cdNum.textContent = timeLeft;
+  const offset = CIRC * (1 - timeLeft/REST_COUNTDOWN);
+  cdCircle.style.strokeDasharray = CIRC;
+  cdCircle.style.strokeDashoffset = offset;
+}
+
+function onCountdownTick(){
+  timeLeft--;
+  if(timeLeft <= 0){
+    stopTimer();
+    enterExercise();
+  } else {
+    renderCountdownRing();
+  }
+}
+
+document.getElementById('cdSkip').onclick = ()=>{
+  stopTimer();
+  enterExercise();
+};
+
+function enterExercise(){
+  phase = 'exercise';
+  countdownEl.style.display = 'none';
+  workoutEl.style.display = 'flex';
+
+  const step = sequence[stepIndex];
+  const ex = step.exercise;
+  exName.textContent = ex.name;
+  exInstructions.innerHTML = `<b>${ex.name}</b> — ${ex.instructions}`;
+  roundBadge.textContent = `Day ${currentDay} · Move ${stepIndex+1} of ${sequence.length}`;
+  loadVideo(ex.videoId);
+  paused = false;
+  pauseBtn.textContent = '❚❚';
+
+  timeLeft = ex.duration;
+  updateExTimeLabel();
+  updateProgressRow();
+  startTicker(onExerciseTick);
+}
+
+function updateExTimeLabel(){
+  exTimeLabel.textContent = `${timeLeft}s remaining`;
+}
+
+function onExerciseTick(){
+  timeLeft--;
+  if(timeLeft <= 0){
+    stopTimer();
+    advanceStep();
+  } else {
+    updateExTimeLabel();
+    updateProgressRow();
+  }
+}
+
+function advanceStep(){
+  stepIndex++;
+  if(stepIndex >= sequence.length){
+    finishDay();
+  } else {
+    enterCountdown();
+  }
+}
+
+function finishDay(){
+  workoutEl.style.display = 'none';
+  countdownEl.style.display = 'none';
+  completeEl.style.display = 'flex';
+  clearVideo();
+}
+
+/* ================= TIMER ENGINE ================= */
+function startTicker(fn){
+  stopTimer();
+  timerHandle = setInterval(()=>{ if(!paused) fn(); }, 1000);
+}
+function stopTimer(){
+  if(timerHandle){ clearInterval(timerHandle); timerHandle=null; }
+}
+
+/* ================= CONTROLS ================= */
+pauseBtn.onclick = ()=>{
+  // Pauses the timer/countdown. The demo video keeps quietly looping in the
+  // background — a plain embed has no reliable pause control without the
+  // origin-sensitive JS API handshake that caused the config error.
+  paused = !paused;
+  pauseBtn.textContent = paused ? '▶' : '❚❚';
+};
+document.getElementById('nextBtn').onclick = ()=>{
+  stopTimer();
+  if(phase === 'exercise'){ advanceStep(); }
+  else { enterExercise(); }
+};
+document.getElementById('prevBtn').onclick = ()=>{
+  stopTimer();
+  if(phase === 'exercise' && stepIndex>0){
+    stepIndex--;
+    enterCountdown();
+  } else if(phase === 'countdown' && stepIndex>0){
+    stepIndex--;
+    enterCountdown();
+  }
+};
+</script>
+</body>
+</html>
